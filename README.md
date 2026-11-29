@@ -80,6 +80,24 @@ Requirements:
 
 ## Usage
 
+### Build with xmake
+
+An equivalent `xmake.lua` is provided for the [xmake](https://xmake.io) build
+system. Its options mirror the CMake switches.
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build library + tests + standalone
+xmake test -v                         # run the doctest suite
+xmake f -m release -y --benchmarks=y  # also build every bench_* target
+xmake install -o staging              # install library + CMake package files
+```
+
+Useful options: `--tests=n`, `--benchmarks=y`, `--standalone=n`.
+The xmake build reads the sibling `netlistx-cpp` (and `py2cpp`,
+`xnetwork-cpp`, `mywheel-cpp`) checkouts via `../`, so keep them next to this
+repo when building with xmake.
+
 ### Adjust the template to your needs
 
 - Use this repo [as a template](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/creating-a-repository-from-a-template).

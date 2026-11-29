@@ -36,19 +36,28 @@ CTEST_OUTPUT_ON_FAILURE=1 ctest --test-dir build
 
 ### xmake (Alternative)
 
+`xmake.lua` mirrors the CMake targets; keep the sibling `netlistx-cpp`,
+`py2cpp`, `xnetwork-cpp` and `mywheel-cpp` checkouts next to this repo.
+
 ```bash
-xmake                    # build
-xmake run test_ckpttn   # build and run tests
+xmake f -m release -y                  # configure
+xmake -y                              # build library + tests + standalone
+xmake test -v                         # run the doctest suite
+xmake f -m release -y --benchmarks=y  # also build every bench_* target
+xmake install -o staging              # install library + CMake package files
 ```
+
+Useful options: `--tests=n`, `--benchmarks=y`, `--standalone=n`.
 
 ### Benchmarking (use xmake, not CMake)
 
-All `bench_*` targets are declared in `xmake.lua`. Build and run them with
-xmake; CMake is not used for benchmarking.
+All `bench_*` targets are declared in `xmake.lua` behind the `benchmarks`
+option (default off). Build and run them with xmake; CMake is not used for
+benchmarking.
 
 ```bash
-xmake f -m release -y
-xmake build bench_param_sweep   # or bench_fmnn, bench_ibm01, bench_minhash_probe, ...
+xmake f -m release -y --benchmarks=y
+xmake build bench_param_sweep   # or bench_fmnn, bench_ibm01, bench_ibm18_stress, ...
 # xmake run can pick the wrong rundir on Windows; invoke the binary directly:
 ./build/windows/x64/release/bench_param_sweep <net> <are|-> <k> <nn:0|1> <limitsizes> <ratios> <seeds>
 ```

@@ -1,0 +1,34 @@
+name: Test w/ XMake
+
+on:
+  push:
+    branches: [master, main, dev]
+  pull_request:
+    branches: [master, main, dev]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macOS-latest]
+        version: [latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xmake-io/github-action-setup-xmake@v1.2.5
+        with:
+          xmake-version: ${{ matrix.version }}
+      - name: Clone sibling dependencies
+        run: |
+          git clone --depth 1 https://github.com/luk036/py2cpp ../py2cpp
+          git clone --depth 1 https://github.com/luk036/xnetwork-cpp ../xnetwork-cpp
+          git clone --depth 1 https://github.com/luk036/mywheel-cpp ../mywheel-cpp
+          git clone --depth 1 https://github.com/luk036/netlistx-cpp ../netlistx-cpp
+      - name: Configure
+        run: xmake f -m release -y --benchmarks=y
+      - name: Build
+        run: xmake -y
+      - name: Run tests
+        run: xmake test -v
