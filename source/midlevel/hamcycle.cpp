@@ -33,7 +33,7 @@ MidHamCycle::MidHamCycle(const MidVertex& x, long long limit, MidVisitFunc visit
         if ((xs[1] == 1) && (skip <= 5)) {
             skip = 6 - skip;
         }
-        std::vector<int> y_string(2 * n);
+        std::vector<int> y_string(static_cast<std::size_t>(2 * n));
         y_tree.to_bitstring(y_string.data());
         std::vector<int> y_vec(y_string.begin(), y_string.end());
         y_vec.reserve(y_vec.size() + 1);

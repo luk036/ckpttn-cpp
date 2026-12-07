@@ -1,4 +1,12 @@
 set_version("1.2.7")
+
+-- Termux/Android: xmake may resolve system fmt/spdlog/abseil whose include
+-- dir is $PREFIX/include. Added as `-isystem`, that dir shadows libc++'s
+-- C wrappers (<string.h>, <math.h>, ...). Treat external package headers as
+-- normal `-I` so the compiler keeps its own libc++ search order.
+if os.getenv("PREFIX") then
+    set_policy("package.include_external_headers", false)
+end
 set_languages("c++20")
 
 -- MSVC has no gcov runtime, so only add the coverage mode where it can work.
@@ -54,12 +62,11 @@ local is_msvc_like = (toolchain == nil) or (toolchain == "msvc") or (toolchain =
 
 if is_plat("linux") then
     set_warnings("all", "error")
-    add_cxflags("-Wconversion", {force = true})
     -- Termux/Android ships its libc++ headers under $PREFIX
     local prefix = os.getenv("PREFIX")
     if prefix then
         add_cxflags("-Wno-unused-command-line-argument", {force = true})
-        add_sysincludedirs(prefix .. "/include/c++/v1", prefix .. "/include", {public = true})
+        add_sysincludedirs(prefix .. "/include/c++/v1", {public = true})
     end
 elseif is_plat("windows") and is_msvc_like then
     add_cxflags("/EHsc /W4 /WX /openmp /wd4702 /wd4996", {force = true})

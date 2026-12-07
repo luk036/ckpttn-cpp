@@ -17,20 +17,20 @@ MidTree::MidTree(const MidVertex& x) {
 
     this->root_ = 0;
     this->num_vertices_ = static_cast<int>(xv.size() - 1) / 2 + 1;
-    this->children_.resize(this->num_vertices_);
-    this->parent_.resize(num_vertices_, 0);
+    this->children_.resize(static_cast<std::size_t>(this->num_vertices_));
+    this->parent_.resize(static_cast<std::size_t>(num_vertices_), 0);
 
     int u = this->root_;
     int n = 1;
     [[maybe_unused]] int height = 0;
     for (int i = 0; i < static_cast<int>(xv.size()) - 1; ++i) {
         if (x[i] == 1) {
-            this->children_[u].push_back(n);
-            this->parent_[n] = u;
+            this->children_[static_cast<std::size_t>(u)].push_back(n);
+            this->parent_[static_cast<std::size_t>(n)] = u;
             u = n;
             ++n;
         } else {
-            u = this->parent_[u];
+            u = this->parent_[static_cast<std::size_t>(u)];
         }
         height += (2 * x[i] - 1);
         assert(height >= 0);

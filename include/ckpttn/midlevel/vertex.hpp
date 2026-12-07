@@ -30,8 +30,10 @@ class MidVertex {
     explicit MidVertex(const std::vector<int>& x);
 
     const std::vector<int>& get_bits() const { return bits_; }
-    int& operator[](int i) { return this->bits_[i]; }
-    const int& operator[](int i) const { return this->bits_[i]; }
+    int& operator[](int i) { return this->bits_[static_cast<std::size_t>(i)]; }
+    const int& operator[](int i) const {
+        return this->bits_[static_cast<std::size_t>(i)];
+    }
     int size() { return static_cast<int>(this->bits_.size()); }
     int size() const { return static_cast<int>(this->bits_.size()); }
 

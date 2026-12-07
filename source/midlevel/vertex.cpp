@@ -17,7 +17,7 @@ void MidVertex::rev_inv() { rev_inv(0, static_cast<int>(this->bits_.size()) - 2)
 
 void MidVertex::rev_inv(int left, int right) {
     for (int i = left; i <= right; ++i) {
-        this->bits_[i] = 1 - this->bits_[i];
+        this->bits_[static_cast<std::size_t>(i)] = 1 - this->bits_[static_cast<std::size_t>(i)];
     }
     std::reverse(this->bits_.begin() + left, this->bits_.begin() + right + 1);
 }
@@ -25,7 +25,7 @@ void MidVertex::rev_inv(int left, int right) {
 int MidVertex::first_touchdown(int a) const {
     int height = 0;
     for (int i = a; i < static_cast<int>(this->bits_.size()) - 1; ++i) {
-        height += (2 * this->bits_[i] - 1);
+        height += (2 * this->bits_[static_cast<std::size_t>(i)] - 1);
         if (height == 0) {
             return i;
         }
@@ -36,7 +36,7 @@ int MidVertex::first_touchdown(int a) const {
 int MidVertex::first_dive() const {
     int height = 0;
     for (int i = 0; i < static_cast<int>(this->bits_.size()) - 1; ++i) {
-        height += (2 * this->bits_[i] - 1);
+        height += (2 * this->bits_[static_cast<std::size_t>(i)] - 1);
         if (height == -1) {
             return i;
         }
@@ -56,27 +56,27 @@ void MidVertex::steps_height(std::vector<std::vector<int>>& usteps_neg,
     int min_height = 0;
     int max_height = 0;
     for (int i = 0; i < static_cast<int>(this->bits_.size()) - 1; ++i) {
-        if ((this->bits_[i] == 0) && (height <= 0)) {
+        if ((this->bits_[static_cast<std::size_t>(i)] == 0) && (height <= 0)) {
             if (height == min_height) {
                 usteps_neg.emplace_back();
                 dsteps_neg.emplace_back();
             }
             dsteps_neg[-height].push_back(i);
         }
-        if ((this->bits_[i] == 1) && (height >= 0)) {
+        if ((this->bits_[static_cast<std::size_t>(i)] == 1) && (height >= 0)) {
             if (height == max_height) {
                 usteps_pos.emplace_back();
                 dsteps_pos.emplace_back();
             }
             usteps_pos[height].push_back(i);
         }
-        height += (2 * this->bits_[i] - 1);
+        height += (2 * this->bits_[static_cast<std::size_t>(i)] - 1);
         min_height = std::min(height, min_height);
         max_height = std::max(height, max_height);
-        if ((this->bits_[i] == 0) && (height >= 0)) {
+        if ((this->bits_[static_cast<std::size_t>(i)] == 0) && (height >= 0)) {
             dsteps_pos[height].push_back(i);
         }
-        if ((this->bits_[i] == 1) && (height <= 0)) {
+        if ((this->bits_[static_cast<std::size_t>(i)] == 1) && (height <= 0)) {
             usteps_neg[-height].push_back(i);
         }
     }
@@ -86,10 +86,10 @@ int MidVertex::count_flaws() const {
     int c = 0;
     int height = 0;
     for (int i = 0; i < static_cast<int>(this->bits_.size()) - 1; ++i) {
-        if ((height <= 0) && (this->bits_[i] == 0)) {
+        if ((height <= 0) && (this->bits_[static_cast<std::size_t>(i)] == 0)) {
             ++c;
         }
-        height += (2 * this->bits_[i] - 1);
+        height += (2 * this->bits_[static_cast<std::size_t>(i)] - 1);
     }
     return c;
 }
@@ -97,7 +97,7 @@ int MidVertex::count_flaws() const {
 int MidVertex::count_ones() const {
     int c = 0;
     for (int i = 0; i < static_cast<int>(this->bits_.size()) - 1; ++i) {
-        if (this->bits_[i] == 1) {
+        if (this->bits_[static_cast<std::size_t>(i)] == 1) {
             ++c;
         }
     }
@@ -116,7 +116,7 @@ int MidVertex::to_first_vertex() {
     if (is_last_vertex()) {
         const int b = first_dive();
         for (int i = b - 1; i >= 0; --i) {
-            this->bits_[i + 1] = this->bits_[i];
+            this->bits_[static_cast<std::size_t>(i) + 1] = this->bits_[static_cast<std::size_t>(i)];
         }
         this->bits_[0] = 1;
         this->bits_[b + 1] = 0;
@@ -139,7 +139,7 @@ int MidVertex::to_first_vertex() {
     }
     // shift this->bits_[0,to] to the right by one
     for (int i = to; i >= 0; --i) {
-        this->bits_[i + 1] = this->bits_[i];
+        this->bits_[static_cast<std::size_t>(i) + 1] = this->bits_[static_cast<std::size_t>(i)];
     }
     this->bits_[0] = 1;
     for (int d = 0;
@@ -168,7 +168,7 @@ int MidVertex::to_last_vertex() {
     const int b = first_touchdown(0);
     // Left-shift copy: [1,b) -> [0,b-1). Use manual loop to avoid memcpy UB.
     for (int i = 0; i < b - 1; ++i) {
-        this->bits_[i] = this->bits_[i + 1];
+        this->bits_[static_cast<std::size_t>(i)] = this->bits_[static_cast<std::size_t>(i) + 1];
     }
     this->bits_[b - 1] = 0;
     this->bits_[b] = 1;
@@ -288,7 +288,7 @@ void MidVertex::aux_pointers(int a, int b, int* next_step) const {
     std::vector<int> left_ustep_height(b - a + 1);
     int height = 0;
     for (int i = a; i <= b; ++i) {
-        if (this->bits_[i] == 0) {
+        if (this->bits_[static_cast<std::size_t>(i)] == 0) {
             assert(height >= 1);
             const int left = left_ustep_height[height - 1];
             assert((left >= 0) && (left < i));
@@ -298,7 +298,7 @@ void MidVertex::aux_pointers(int a, int b, int* next_step) const {
             assert(height >= 0);
             left_ustep_height[height] = i;
         }
-        height += (2 * this->bits_[i] - 1);
+        height += (2 * this->bits_[static_cast<std::size_t>(i)] - 1);
     }
     assert(height == 0);
 }

@@ -358,7 +358,7 @@ auto FMKWayGainCalc<Gnl>::update_move_3pin_net(std::span<const uint8_t> part,
     if (delta.size() < needed) {
         delta.resize(needed);
     }
-    std::fill(delta.begin(), delta.begin() + needed, 0);
+    std::fill(delta.begin(), delta.begin() + static_cast<std::vector<int>::difference_type>(needed), 0);
     auto& rows = this->delta_rows;
     if (rows.size() < degree) {
         rows.resize(degree);

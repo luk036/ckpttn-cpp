@@ -55,13 +55,15 @@ void MidLvlKWayPartMgr::optimize(std::span<std::uint8_t> part, const SimpleNetli
                 const auto half_bits = num_modules / 2;
                 const auto total_bits = 2 * half_bits + 1;
 
-                auto init_bits = std::vector<int>(total_bits, 0);
-                auto init_part = std::vector<std::uint8_t>(num_modules, 0);
+                auto init_bits = std::vector<int>(static_cast<std::size_t>(total_bits), 0);
+                auto init_part =
+                    std::vector<std::uint8_t>(static_cast<std::size_t>(num_modules), 0);
                 for (auto pos = 0; pos < num_modules; ++pos) {
-                    auto v = selected[pos];
-                    init_part[pos] = (current_part[v] == j) ? 1U : 0U;
+                    const auto pos_idx = static_cast<std::size_t>(pos);
+                    auto v = selected[pos_idx];
+                    init_part[pos_idx] = (current_part[v] == j) ? 1U : 0U;
                     if (pos < half_bits) {
-                        init_bits[pos] = 1;
+                        init_bits[pos_idx] = 1;
                     }
                 }
 

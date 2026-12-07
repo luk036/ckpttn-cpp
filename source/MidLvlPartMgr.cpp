@@ -34,7 +34,7 @@ template <typename Gnl> void MidLvlPartMgr<Gnl>::optimize(std::span<std::uint8_t
 
     auto current_part = std::vector<std::uint8_t>(num_modules, 0);
     for (auto i = 0; i < half_bits && i < num_modules; ++i) {
-        current_part[i] = 1;
+        current_part[static_cast<std::size_t>(i)] = 1;
     }
 
     auto current_cost = this->gain_calc.init(current_part);
@@ -47,7 +47,7 @@ template <typename Gnl> void MidLvlPartMgr<Gnl>::optimize(std::span<std::uint8_t
 
     std::vector<int> init_bits(total_bits, 0);
     for (auto i = 0; i < half_bits; ++i) {
-        init_bits[i] = 1;
+        init_bits[static_cast<std::size_t>(i)] = 1;
     }
 
     auto& gc = this->gain_calc;
@@ -56,7 +56,8 @@ template <typename Gnl> void MidLvlPartMgr<Gnl>::optimize(std::span<std::uint8_t
         if (flipped_pos >= num_modules) {
             return;
         }
-        const auto to_part = static_cast<std::uint8_t>(bits[flipped_pos]);
+        const auto to_part =
+            static_cast<std::uint8_t>(bits[static_cast<std::size_t>(flipped_pos)]);
         const auto from_part = static_cast<std::uint8_t>(1 - to_part);
         const auto v = static_cast<node_t>(flipped_pos);
         const auto move_info_v = MoveInfoV<node_t>{v, from_part, to_part};
