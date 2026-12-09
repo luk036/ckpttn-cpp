@@ -54,6 +54,8 @@ local function set_default_rundir()
         set_rundir("./build/linux/")
     elseif is_plat("windows") then
         set_rundir("./build/windows/")
+    elseif is_plat("macosx") then
+        set_rundir("./build/macosx/")
     end
 end
 
